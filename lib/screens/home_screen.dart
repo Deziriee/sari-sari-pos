@@ -14,6 +14,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _todayTransactions = 0;
   int _lowStockCount = 0;
   bool _isLoading = true;
+  int _currentIndex = 0;
 
   @override
   void initState() {
@@ -97,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'POS',
-                            subtitle: 'Start selling',
+                            subtitle: 'Start Selling',
                             icon: Icons.point_of_sale,
                             color: theme.colorScheme.primary,
                             onTap: () => Navigator.pushNamed(context, '/pos'),
@@ -107,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'Products',
-                            subtitle: 'Manage inventory',
+                            subtitle: 'Manage Inventory',
                             icon: Icons.inventory_2,
                             color: Colors.teal,
                             onTap: () => Navigator.pushNamed(context, '/products'),
@@ -121,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'Restock',
-                            subtitle: 'Add new stock',
+                            subtitle: 'Add New Stock',
                             icon: Icons.local_shipping,
                             color: Colors.indigo,
                             onTap: () => Navigator.pushNamed(context, '/restock'),
@@ -131,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'Customers',
-                            subtitle: 'Suki list',
+                            subtitle: 'Suki List',
                             icon: Icons.people,
                             color: Colors.purple,
                             onTap: () => Navigator.pushNamed(context, '/customers'),
@@ -145,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'Utang',
-                            subtitle: 'Debt tracker',
+                            subtitle: 'Debt Tracker',
                             icon: Icons.receipt,
                             color: Colors.orange,
                             onTap: () => Navigator.pushNamed(context, '/debt'),
@@ -155,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Expanded(
                           child: _QuickActionCard(
                             title: 'Sales',
-                            subtitle: 'View history',
+                            subtitle: 'View History',
                             icon: Icons.analytics,
                             color: Colors.cyan,
                             onTap: () => Navigator.pushNamed(context, '/sales'),
@@ -167,6 +168,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+          switch (index) {
+            case 0:
+              Navigator.pushNamed(context, '/pos');
+              break;
+            case 1:
+              Navigator.pushNamed(context, '/products');
+              break;
+            case 2:
+              Navigator.pushNamed(context, '/products');
+              break;
+            case 3:
+              Navigator.pushNamed(context, '/debt');
+              break;
+            case 4:
+              Navigator.pushNamed(context, '/sales');
+              break;
+          }
+        },
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white70,
+        backgroundColor: const Color(0xFFE68A00),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.point_of_sale),
+            label: 'POS',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.inventory_2),
+            label: 'Products',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.add_circle),
+            label: 'Add Product',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt),
+            label: 'Utang',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.analytics),
+            label: 'Sales',
+          ),
+        ],
+      ),
     );
   }
 }
