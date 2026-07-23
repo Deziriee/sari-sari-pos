@@ -207,14 +207,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-            icon: const Icon(Icons.home),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+          child: AppBar(
+            title: const Text(
+              'Products',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.white,
+              ),
+            ),
+            centerTitle: false,
+            elevation: 0,
+            backgroundColor: const Color(0xFFE68A00),
+            actions: [
+              IconButton(
+                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
+                icon: const Icon(Icons.home),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       body: Column(
         children: [

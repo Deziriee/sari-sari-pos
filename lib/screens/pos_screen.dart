@@ -413,14 +413,30 @@ class _PosScreenState extends State<PosScreen> {
         : _products.where((p) => p.name.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('POS'),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-            icon: const Icon(Icons.home),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+          child: AppBar(
+            title: const Text(
+              'POS',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.white,
+              ),
+            ),
+            centerTitle: false,
+            elevation: 0,
+            backgroundColor: const Color(0xFFE68A00),
+            actions: [
+              IconButton(
+                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
+                icon: const Icon(Icons.home),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       body: isWide ? _buildWideLayout(filteredProducts) : _buildNarrowLayout(filteredProducts),
       floatingActionButton: _cart.isNotEmpty

@@ -21,13 +21,17 @@ class MyApp extends StatelessWidget {
       title: 'Sari-Sari Store POS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        fontFamily: 'Montserrat',
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color.fromARGB(255, 33, 99, 92),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color.fromARGB(255, 231, 211, 153),
-        appBarTheme: const AppBarTheme(centerTitle: true),
+        scaffoldBackgroundColor: const Color.fromARGB(255, 255, 255, 255),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+        ),
         cardTheme: CardThemeData(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
