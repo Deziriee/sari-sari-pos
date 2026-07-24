@@ -429,12 +429,7 @@ class _PosScreenState extends State<PosScreen> {
             centerTitle: false,
             elevation: 0,
             backgroundColor: const Color(0xFFE68A00),
-            actions: [
-              IconButton(
-                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-                icon: const Icon(Icons.home),
-              ),
-            ],
+
           ),
         ),
       ),

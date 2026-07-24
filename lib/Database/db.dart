@@ -227,18 +227,20 @@ class DatabaseHelper {
     });
   }
 
-  Future<List<Sale>> getSales({String? date}) async {
+  Future<List<Sale>> getSales({String? date, String? paymentMethod}) async {
     final db = await instance.database;
+    List<String> conditions = [];
+    List<dynamic> args = [];
     if (date != null) {
-      final maps = await db.query(
-        'sales',
-        where: 'sale_date LIKE ?',
-        whereArgs: ['$date%'],
-        orderBy: 'sale_date DESC',
-      );
-      return maps.map((map) => Sale.fromMap(map)).toList();
+      conditions.add('sale_date LIKE ?');
+      args.add('$date%');
     }
-    final maps = await db.query('sales', orderBy: 'sale_date DESC');
+    if (paymentMethod != null) {
+      conditions.add('payment_method = ?');
+      args.add(paymentMethod);
+    }
+    final where = conditions.isNotEmpty ? conditions.join(' AND ') : null;
+    final maps = await db.query('sales', where: where, whereArgs: args, orderBy: 'sale_date DESC');
     return maps.map((map) => Sale.fromMap(map)).toList();
   }
 

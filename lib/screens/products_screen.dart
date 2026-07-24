@@ -223,12 +223,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             centerTitle: false,
             elevation: 0,
             backgroundColor: const Color(0xFFE68A00),
-            actions: [
-              IconButton(
-                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-                icon: const Icon(Icons.home),
-              ),
-            ],
+
           ),
         ),
       ),
@@ -249,7 +244,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _filteredProducts.isEmpty
-                    ? const Center(child: Text('No products yet. Tap + to add one.'))
+                    ? const Center(child: Text('No products yet.'))
                     : ListView.builder(
                         itemCount: _filteredProducts.length,
                         itemBuilder: (context, index) {
@@ -296,10 +291,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showProductForm(),
-        child: const Icon(Icons.add),
-      ),
+
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../Database/db.dart';
 import '../helpers/formatter.dart';
+import '../models/product.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,6 +16,145 @@ class _HomeScreenState extends State<HomeScreen> {
   int _lowStockCount = 0;
   bool _isLoading = true;
   int _currentIndex = 0;
+
+  void _showAddProductForm() {
+    final nameCtrl = TextEditingController();
+    final categoryCtrl = TextEditingController();
+    final retailCtrl = TextEditingController();
+    final wholesaleCtrl = TextEditingController();
+    final wholesaleQtyCtrl = TextEditingController();
+    final stockCtrl = TextEditingController();
+    final costCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
+          child: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Add Product',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(labelText: 'Product Name', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: categoryCtrl,
+                    decoration: const InputDecoration(labelText: 'Category (optional)', border: OutlineInputBorder()),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: retailCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Retail Price (₱)', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: wholesaleCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Wholesale Price per pc (₱)',
+                            border: OutlineInputBorder(),
+                            helperText: 'Price per piece when buying in bulk',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: wholesaleQtyCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Pack Size',
+                            border: OutlineInputBorder(),
+                            helperText: 'e.g. 10 = pack of 10',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: stockCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Stock (pcs)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: costCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Cost Price per pc (₱)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (!formKey.currentState!.validate()) return;
+                      final newProduct = Product(
+                        name: nameCtrl.text.trim(),
+                        category: categoryCtrl.text.trim().isEmpty ? null : categoryCtrl.text.trim(),
+                        retailPrice: double.parse(retailCtrl.text),
+                        wholesalePrice: wholesaleCtrl.text.isEmpty ? null : double.parse(wholesaleCtrl.text),
+                        wholesaleQtyEquivalent: wholesaleQtyCtrl.text.isEmpty ? null : int.parse(wholesaleQtyCtrl.text),
+                        stockQtyPcs: int.parse(stockCtrl.text),
+                        costPricePerPc: double.parse(costCtrl.text),
+                      );
+                      await DatabaseHelper.instance.insertProduct(newProduct);
+                      if (context.mounted) Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text('Add Product'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -49,12 +189,9 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.pushNamed(context, '/products');
             break;
           case 2:
-            Navigator.pushNamed(context, '/products');
-            break;
-          case 3:
             Navigator.pushNamed(context, '/debt');
             break;
-          case 4:
+          case 3:
             Navigator.pushNamed(context, '/sales');
             break;
         }
@@ -241,6 +378,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddProductForm,
+        backgroundColor: const Color(0xFFE68A00),
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Color(0xFFE68A00),
@@ -253,9 +396,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _buildCapsuleNavItem(0, Icons.point_of_sale, 'POS'),
               _buildCapsuleNavItem(1, Icons.inventory_2, 'Products'),
-              _buildCapsuleNavItem(2, Icons.add_circle, 'Add'),
-              _buildCapsuleNavItem(3, Icons.receipt, 'Utang'),
-              _buildCapsuleNavItem(4, Icons.analytics, 'Sales'),
+              _buildCapsuleNavItem(2, Icons.receipt, 'Utang'),
+              _buildCapsuleNavItem(3, Icons.analytics, 'Sales'),
             ],
           ),
         ),

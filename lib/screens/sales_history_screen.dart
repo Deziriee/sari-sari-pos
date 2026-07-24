@@ -16,6 +16,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   bool _isLoading = true;
   DateTime _selectedDate = DateTime.now();
   bool _filterByDate = false;
+  String? _filterByMethod;
 
   @override
   void initState() {
@@ -24,10 +25,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   }
 
   Future<void> _loadSales() async {
-    final sales = _filterByDate
-        ? await DatabaseHelper.instance.getSales(
-            date: _selectedDate.toIso8601String().substring(0, 10))
-        : await DatabaseHelper.instance.getSales();
+    final sales = await DatabaseHelper.instance.getSales(
+      date: _filterByDate ? _selectedDate.toIso8601String().substring(0, 10) : null,
+      paymentMethod: _filterByMethod,
+    );
     final summary = await DatabaseHelper.instance.getSalesSummary(
       date: _filterByDate ? _selectedDate.toIso8601String().substring(0, 10) : null,
     );
@@ -212,6 +213,28 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     }
   }
 
+  Widget _buildMethodFilter(String label, String? method) {
+    final isSelected = _filterByMethod == method;
+    final color = method != null ? _getMethodColor(method) : Colors.grey;
+    return FilterChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (selected) {
+        setState(() => _filterByMethod = selected ? method : null);
+        _loadSales();
+      },
+      avatar: method != null
+          ? Icon(_getMethodIcon(method), size: 16, color: isSelected ? Colors.white : color)
+          : Icon(Icons.all_inclusive, size: 16, color: isSelected ? Colors.white : Colors.grey),
+      selectedColor: color,
+      checkmarkColor: Colors.white,
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.white : Colors.black87,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -231,12 +254,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             centerTitle: false,
             elevation: 0,
             backgroundColor: const Color(0xFFE68A00),
-            actions: [
-              IconButton(
-                onPressed: () => Navigator.pushReplacementNamed(context, '/'),
-                icon: const Icon(Icons.home),
-              ),
-            ],
+
           ),
         ),
       ),
@@ -301,34 +319,54 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Row(
+                  child: Column(
                     children: [
-                      FilterChip(
-                        label: Text(_filterByDate
-                            ? formatDate(_selectedDate)
-                            : 'All Time'),
-                        selected: _filterByDate,
-                        onSelected: (selected) {
-                          setState(() => _filterByDate = selected);
-                          _loadSales();
-                        },
-                        avatar: Icon(
-                          _filterByDate ? Icons.calendar_today : Icons.all_inclusive,
-                          size: 18,
-                        ),
+                      Row(
+                        children: [
+                          FilterChip(
+                            label: Text(_filterByDate
+                                ? formatDate(_selectedDate)
+                                : 'All Time'),
+                            selected: _filterByDate,
+                            onSelected: (selected) {
+                              setState(() => _filterByDate = selected);
+                              _loadSales();
+                            },
+                            avatar: Icon(
+                              _filterByDate ? Icons.calendar_today : Icons.all_inclusive,
+                              size: 18,
+                            ),
+                          ),
+                          if (_filterByDate) ...[
+                            const SizedBox(width: 8),
+                            TextButton.icon(
+                              onPressed: _pickDate,
+                              icon: const Icon(Icons.edit_calendar, size: 18),
+                              label: const Text('Change Date'),
+                            ),
+                          ],
+                          const Spacer(),
+                          Text(
+                            '${_sales.length} sales',
+                            style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                          ),
+                        ],
                       ),
-                      if (_filterByDate) ...[
-                        const SizedBox(width: 8),
-                        TextButton.icon(
-                          onPressed: _pickDate,
-                          icon: const Icon(Icons.edit_calendar, size: 18),
-                          label: const Text('Change Date'),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 36,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _buildMethodFilter('All', null),
+                            const SizedBox(width: 8),
+                            _buildMethodFilter('Cash', 'Cash'),
+                            const SizedBox(width: 8),
+                            _buildMethodFilter('GCash', 'GCash'),
+                            const SizedBox(width: 8),
+                            _buildMethodFilter('Utang', 'Utang'),
+                          ],
                         ),
-                      ],
-                      const Spacer(),
-                      Text(
-                        '${_sales.length} sales',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
                       ),
                     ],
                   ),
